@@ -32,4 +32,12 @@ public static class PermissionCodes
     ];
 
     public static readonly IReadOnlyList<string> DefaultAdmin = All;
+
+    public static readonly IReadOnlyList<string> AssignableToCustomer =
+    [
+        ProductsRead,
+        OrdersCreate,
+        OrdersRead,
+        OrdersCancel
+    ];
 }

@@ -14,7 +14,60 @@ Content-Type: application/json
   "password": "Admin123!"
 }
 
-### Current user (paste token from login response)
+### Current user
 GET {{BpoTestTask.Api_HostAddress}}/api/auth/me
 Authorization: Bearer {{login.response.body.accessToken}}
 Accept: application/json
+
+### Register customer
+# @name registerCustomer
+POST {{BpoTestTask.Api_HostAddress}}/api/users/customers
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "email": "customer@example.com",
+  "name": "ООО Ромашка",
+  "legalAddress": "г. Москва, ул. Примерная, 1",
+  "permissions": null
+}
+
+### Get all customers
+GET {{BpoTestTask.Api_HostAddress}}/api/users/customers
+Authorization: Bearer {{login.response.body.accessToken}}
+Accept: application/json
+
+### Get customer by id
+GET {{BpoTestTask.Api_HostAddress}}/api/users/customers/{{registerCustomer.response.body.id}}
+Authorization: Bearer {{login.response.body.accessToken}}
+Accept: application/json
+
+### Update customer
+PUT {{BpoTestTask.Api_HostAddress}}/api/users/customers/{{registerCustomer.response.body.id}}
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "ООО Ромашка (обновлено)",
+  "legalAddress": "г. Москва, ул. Новая, 2",
+  "permissions": [
+    "Products.Read",
+    "Orders.Create",
+    "Orders.Read",
+    "Orders.Cancel"
+  ]
+}
+
+### Login as customer (check password in app logs after register)
+# @name customerLogin
+POST {{BpoTestTask.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@example.com",
+  "password": "PASTE_PASSWORD_FROM_LOGS"
+}
+
+### Delete customer
+DELETE {{BpoTestTask.Api_HostAddress}}/api/users/customers/{{registerCustomer.response.body.id}}
+Authorization: Bearer {{login.response.body.accessToken}}
