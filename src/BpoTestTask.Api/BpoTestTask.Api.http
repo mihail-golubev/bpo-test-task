@@ -1,0 +1,6 @@
+@BpoTestTask.Api_HostAddress = http://localhost:5230
+
+GET {{BpoTestTask.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
