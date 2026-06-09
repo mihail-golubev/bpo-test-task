@@ -1,3 +1,4 @@
+using AutoMapper;
 using BpoTestTask.Application.Common.Exceptions;
 using BpoTestTask.Application.Common.Interfaces;
 using BpoTestTask.Application.Orders.Models;
@@ -7,7 +8,7 @@ namespace BpoTestTask.Application.Orders.Queries.GetOrderById;
 
 public record GetOrderByIdQuery(Guid Id) : IRequest<OrderDto>;
 
-public class GetOrderByIdQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+public class GetOrderByIdQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser, IMapper mapper)
     : IRequestHandler<GetOrderByIdQuery, OrderDto>
 {
     public async Task<OrderDto> Handle(GetOrderByIdQuery request, CancellationToken cancellationToken)
@@ -23,6 +24,6 @@ public class GetOrderByIdQueryHandler(IUnitOfWork unitOfWork, ICurrentUserServic
         if (order is null)
             throw new NotFoundException("Order not found.");
 
-        return OrderMapping.ToDto(order);
+        return mapper.Map<OrderDto>(order);
     }
 }

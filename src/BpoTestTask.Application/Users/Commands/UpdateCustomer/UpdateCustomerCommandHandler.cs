@@ -1,3 +1,4 @@
+using AutoMapper;
 using BpoTestTask.Application.Common.Exceptions;
 using BpoTestTask.Application.Common.Interfaces;
 using BpoTestTask.Application.Users.Models;
@@ -15,7 +16,7 @@ public record UpdateCustomerCommand(
     string LegalAddress,
     IReadOnlyList<string> Permissions) : IRequest<CustomerDto>;
 
-public class UpdateCustomerCommandHandler(IUnitOfWork unitOfWork)
+public class UpdateCustomerCommandHandler(IUnitOfWork unitOfWork, IMapper mapper)
     : IRequestHandler<UpdateCustomerCommand, CustomerDto>
 {
     public async Task<CustomerDto> Handle(UpdateCustomerCommand request, CancellationToken cancellationToken)
@@ -52,6 +53,6 @@ public class UpdateCustomerCommandHandler(IUnitOfWork unitOfWork)
         unitOfWork.Users.Update(user);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return CustomerMapping.ToDto(user);
+        return mapper.Map<CustomerDto>(user);
     }
 }

@@ -1,3 +1,4 @@
+using AutoMapper;
 using BpoTestTask.Application.Common.Exceptions;
 using BpoTestTask.Application.Common.Interfaces;
 using BpoTestTask.Application.Orders.Models;
@@ -14,7 +15,8 @@ public record CreateOrderCommand(IReadOnlyList<CreateOrderItemDto> Items) : IReq
 
 public class CreateOrderCommandHandler(
     IUnitOfWork unitOfWork,
-    ICurrentUserService currentUser) : IRequestHandler<CreateOrderCommand, OrderDto>
+    ICurrentUserService currentUser,
+    IMapper mapper) : IRequestHandler<CreateOrderCommand, OrderDto>
 {
     public async Task<OrderDto> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
@@ -69,6 +71,6 @@ public class CreateOrderCommandHandler(
             currentUser.UserId.Value,
             cancellationToken);
 
-        return OrderMapping.ToDto(created!);
+        return mapper.Map<OrderDto>(created!);
     }
 }

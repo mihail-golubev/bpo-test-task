@@ -1,3 +1,4 @@
+using AutoMapper;
 using BpoTestTask.Application.Common.Exceptions;
 using BpoTestTask.Application.Common.Interfaces;
 using BpoTestTask.Application.Products.Models;
@@ -8,7 +9,7 @@ namespace BpoTestTask.Application.Products.Queries.GetProductById;
 
 public record GetProductByIdQuery(Guid Id) : IRequest<ProductDto>;
 
-public class GetProductByIdQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+public class GetProductByIdQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser, IMapper mapper)
     : IRequestHandler<GetProductByIdQuery, ProductDto>
 {
     public async Task<ProductDto> Handle(GetProductByIdQuery request, CancellationToken cancellationToken)
@@ -23,6 +24,6 @@ public class GetProductByIdQueryHandler(IUnitOfWork unitOfWork, ICurrentUserServ
         if (!isAdminView && (!product.IsAvailable))
             throw new NotFoundException("Product not found.");
 
-        return ProductMapping.ToDto(product);
+        return mapper.Map<ProductDto>(product);
     }
 }

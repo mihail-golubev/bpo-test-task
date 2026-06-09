@@ -1,6 +1,7 @@
 using BpoTestTask.Application.Common.Interfaces;
 using BpoTestTask.Domain.Entities;
 using BpoTestTask.Infrastructure.Auth;
+using BpoTestTask.Infrastructure.Email;
 using BpoTestTask.Infrastructure.Persistence;
 using BpoTestTask.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
@@ -21,7 +22,9 @@ public static class DependencyInjection
         services.AddSingleton<IDateTimeProvider, DateTimeProvider>();
         services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
-        services.AddScoped<IEmailService, LoggingEmailService>();
+
+        services.Configure<SmtpSettings>(configuration.GetSection(SmtpSettings.SectionName));
+        RegisterEmailService(services, configuration);
 
         services.AddDbContext<AppDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
@@ -31,5 +34,15 @@ public static class DependencyInjection
         services.AddJwtAuthentication(configuration);
 
         return services;
+    }
+
+    private static void RegisterEmailService(IServiceCollection services, IConfiguration configuration)
+    {
+        var smtpEnabled = configuration.GetValue<bool>($"{SmtpSettings.SectionName}:Enabled");
+
+        if (smtpEnabled)
+            services.AddScoped<IEmailService, SmtpEmailService>();
+        else
+            services.AddScoped<IEmailService, LoggingEmailService>();
     }
 }

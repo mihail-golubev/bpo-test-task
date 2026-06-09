@@ -1,3 +1,4 @@
+using AutoMapper;
 using BpoTestTask.Application.Common.Exceptions;
 using BpoTestTask.Application.Common.Interfaces;
 using BpoTestTask.Application.Orders.Models;
@@ -11,7 +12,8 @@ public record CancelOrderCommand(Guid Id) : IRequest<OrderDto>;
 
 public class CancelOrderCommandHandler(
     IUnitOfWork unitOfWork,
-    ICurrentUserService currentUser) : IRequestHandler<CancelOrderCommand, OrderDto>
+    ICurrentUserService currentUser,
+    IMapper mapper) : IRequestHandler<CancelOrderCommand, OrderDto>
 {
     public async Task<OrderDto> Handle(CancelOrderCommand request, CancellationToken cancellationToken)
     {
@@ -32,6 +34,6 @@ public class CancelOrderCommandHandler(
         order.Cancel();
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return OrderMapping.ToDto(order);
+        return mapper.Map<OrderDto>(order);
     }
 }

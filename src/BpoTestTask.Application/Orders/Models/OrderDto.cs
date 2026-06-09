@@ -1,38 +1,22 @@
-using BpoTestTask.Domain.Entities;
 using BpoTestTask.Domain.Enums;
 
 namespace BpoTestTask.Application.Orders.Models;
 
-public record OrderItemDto(
-    Guid Id,
-    Guid ProductId,
-    string ProductName,
-    int Quantity,
-    decimal UnitPrice,
-    decimal TotalPrice);
-
-public record OrderDto(
-    Guid Id,
-    OrderStatus Status,
-    decimal TotalAmount,
-    DateTime CreatedAt,
-    IReadOnlyList<OrderItemDto> Items);
-
-public static class OrderMapping
+public class OrderItemDto
 {
-    public static OrderDto ToDto(Order order) =>
-        new(
-            order.Id,
-            order.Status,
-            order.TotalAmount,
-            order.CreatedAt,
-            order.Items
-                .Select(item => new OrderItemDto(
-                    item.Id,
-                    item.ProductId,
-                    item.Product.Name,
-                    item.Quantity,
-                    item.UnitPrice,
-                    item.Quantity * item.UnitPrice))
-                .ToList());
+    public Guid Id { get; set; }
+    public Guid ProductId { get; set; }
+    public string ProductName { get; set; } = string.Empty;
+    public int Quantity { get; set; }
+    public decimal UnitPrice { get; set; }
+    public decimal TotalPrice { get; set; }
+}
+
+public class OrderDto
+{
+    public Guid Id { get; set; }
+    public OrderStatus Status { get; set; }
+    public decimal TotalAmount { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public IReadOnlyList<OrderItemDto> Items { get; set; } = [];
 }

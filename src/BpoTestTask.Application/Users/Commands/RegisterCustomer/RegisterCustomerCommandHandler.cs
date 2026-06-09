@@ -1,3 +1,4 @@
+using AutoMapper;
 using BpoTestTask.Application.Common.Exceptions;
 using BpoTestTask.Application.Common.Helpers;
 using BpoTestTask.Application.Common.Interfaces;
@@ -20,7 +21,8 @@ public record RegisterCustomerCommand(
 public class RegisterCustomerCommandHandler(
     IUnitOfWork unitOfWork,
     IPasswordHasher<User> passwordHasher,
-    IEmailService emailService) : IRequestHandler<RegisterCustomerCommand, CustomerDto>
+    IEmailService emailService,
+    IMapper mapper) : IRequestHandler<RegisterCustomerCommand, CustomerDto>
 {
     public async Task<CustomerDto> Handle(RegisterCustomerCommand request, CancellationToken cancellationToken)
     {
@@ -66,6 +68,6 @@ public class RegisterCustomerCommandHandler(
         await emailService.SendCredentialsAsync(email, plainPassword, cancellationToken);
 
         var created = await unitOfWork.Users.GetByIdAsync(user.Id, cancellationToken);
-        return CustomerMapping.ToDto(created!);
+        return mapper.Map<CustomerDto>(created!);
     }
 }

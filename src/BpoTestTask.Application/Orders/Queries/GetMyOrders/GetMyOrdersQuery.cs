@@ -1,3 +1,4 @@
+using AutoMapper;
 using BpoTestTask.Application.Common.Exceptions;
 using BpoTestTask.Application.Common.Interfaces;
 using BpoTestTask.Application.Orders.Models;
@@ -7,7 +8,7 @@ namespace BpoTestTask.Application.Orders.Queries.GetMyOrders;
 
 public record GetMyOrdersQuery : IRequest<IReadOnlyList<OrderDto>>;
 
-public class GetMyOrdersQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+public class GetMyOrdersQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser, IMapper mapper)
     : IRequestHandler<GetMyOrdersQuery, IReadOnlyList<OrderDto>>
 {
     public async Task<IReadOnlyList<OrderDto>> Handle(
@@ -21,6 +22,6 @@ public class GetMyOrdersQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService
             currentUser.UserId.Value,
             cancellationToken);
 
-        return orders.Select(OrderMapping.ToDto).ToList();
+        return orders.Select(mapper.Map<OrderDto>).ToList();
     }
 }

@@ -1,3 +1,4 @@
+using AutoMapper;
 using BpoTestTask.Application.Common.Interfaces;
 using BpoTestTask.Application.Products.Models;
 using BpoTestTask.Domain.Entities;
@@ -11,7 +12,7 @@ public record CreateProductCommand(
     decimal Price,
     bool IsAvailable) : IRequest<ProductDto>;
 
-public class CreateProductCommandHandler(IUnitOfWork unitOfWork)
+public class CreateProductCommandHandler(IUnitOfWork unitOfWork, IMapper mapper)
     : IRequestHandler<CreateProductCommand, ProductDto>
 {
     public async Task<ProductDto> Handle(CreateProductCommand request, CancellationToken cancellationToken)
@@ -30,6 +31,6 @@ public class CreateProductCommandHandler(IUnitOfWork unitOfWork)
         unitOfWork.Products.Add(product);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ProductMapping.ToDto(product);
+        return mapper.Map<ProductDto>(product);
     }
 }
