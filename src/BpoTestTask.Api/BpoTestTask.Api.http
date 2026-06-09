@@ -71,3 +71,77 @@ Content-Type: application/json
 ### Delete customer
 DELETE {{BpoTestTask.Api_HostAddress}}/api/users/customers/{{registerCustomer.response.body.id}}
 Authorization: Bearer {{login.response.body.accessToken}}
+
+### Create product (admin)
+# @name createProduct
+POST {{BpoTestTask.Api_HostAddress}}/api/products
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Бумага А4",
+  "description": "Пачка 500 листов",
+  "price": 450.00,
+  "isAvailable": true
+}
+
+### Get all products (admin sees all, customer sees available only)
+GET {{BpoTestTask.Api_HostAddress}}/api/products
+Authorization: Bearer {{login.response.body.accessToken}}
+Accept: application/json
+
+### Get product by id
+GET {{BpoTestTask.Api_HostAddress}}/api/products/{{createProduct.response.body.id}}
+Authorization: Bearer {{login.response.body.accessToken}}
+Accept: application/json
+
+### Update product
+PUT {{BpoTestTask.Api_HostAddress}}/api/products/{{createProduct.response.body.id}}
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Бумага А4 (премиум)",
+  "description": "Пачка 500 листов",
+  "price": 520.00,
+  "isAvailable": true
+}
+
+### Get products as customer
+GET {{BpoTestTask.Api_HostAddress}}/api/products
+Authorization: Bearer {{customerLogin.response.body.accessToken}}
+Accept: application/json
+
+### Delete product
+DELETE {{BpoTestTask.Api_HostAddress}}/api/products/{{createProduct.response.body.id}}
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### Create order (customer)
+# @name createOrder
+POST {{BpoTestTask.Api_HostAddress}}/api/orders
+Authorization: Bearer {{customerLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "productId": "{{createProduct.response.body.id}}",
+      "quantity": 2
+    }
+  ]
+}
+
+### Get my orders
+GET {{BpoTestTask.Api_HostAddress}}/api/orders
+Authorization: Bearer {{customerLogin.response.body.accessToken}}
+Accept: application/json
+
+### Get order by id
+GET {{BpoTestTask.Api_HostAddress}}/api/orders/{{createOrder.response.body.id}}
+Authorization: Bearer {{customerLogin.response.body.accessToken}}
+Accept: application/json
+
+### Cancel order
+POST {{BpoTestTask.Api_HostAddress}}/api/orders/{{createOrder.response.body.id}}/cancel
+Authorization: Bearer {{customerLogin.response.body.accessToken}}
+Accept: application/json
